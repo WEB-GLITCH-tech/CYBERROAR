@@ -1,0 +1,35 @@
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  🦁  CYBERROAR™  —  CREDITS & ATTRIBUTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  FOUNDER & CREATOR
+  ─────────────────
+  Shatakshi Sharma
+  India 🇮🇳 · 2025
+  Concept, Design, Platform Strategy
+
+  PLATFORM
+  ────────
+  CyberRoar™ — AI-Powered Cybersecurity & Scam Detection
+  Version: 2.0.0
+  Founded: 2025
+
+  MISSION
+  ───────
+  To protect people from cybercrime — especially in India —
+  using AI, community intelligence, and real-time threat detection.
+
+  TECHNOLOGY
+  ──────────
+  Backend:   Node.js + Express
+  Database:  SQLite (sql.js)
+  AI Engine: Claude (Anthropic)
+  Security:  JWT, bcrypt, Helmet, rate-limiting
+
+  INTELLECTUAL PROPERTY
+  ─────────────────────
+  All rights reserved © 2025 Shatakshi Sharma.
+  CyberRoar™ is a trademark of Shatakshi Sharma.
+  See LICENSE file for full terms.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

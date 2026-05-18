@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberRoar Admin — Shatakshi Sharma</title>
+<style>
+  :root {
+    --bg: #0a0e1a; --bg2: #111827; --bg3: #1a2236; --border: #1e2d45;
+    --text: #e2e8f0; --text2: #94a3b8; --text3: #4a5568;
+    --primary: #00d4ff; --danger: #ff4757; --success: #00c851;
+    --warn: #ffa502; --purple: #a855f7;
+    --font: 'Segoe UI', system-ui, sans-serif;
+    --mono: 'Consolas', 'Fira Code', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+  /* LOGIN */
+  #loginScreen { display:flex; align-items:center; justify-content:center; min-height:100vh; }
+  .login-card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:40px; width:360px; }
+  .login-card h1 { font-size:22px; margin-bottom:6px; }
+  .login-card p { color:var(--text2); font-size:13px; margin-bottom:28px; }
+  .form-group { margin-bottom:16px; }
+  .form-group label { display:block; font-size:12px; color:var(--text2); margin-bottom:6px; text-transform:uppercase; letter-spacing:.5px; }
+  .form-group input { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:10px 14px; color:var(--text); font-size:14px; outline:none; }
+  .form-group input:focus { border-color:var(--primary); }
+  .btn { width:100%; padding:11px; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; transition:opacity .2s; }
+  .btn-primary { background:var(--primary); color:#000; }
+  .btn:hover { opacity:.85; }
+  .error-msg { background:rgba(255,71,87,.15); border:1px solid var(--danger); border-radius:6px; padding:10px 14px; color:var(--danger); font-size:13px; margin-bottom:16px; display:none; }
+
+  /* LAYOUT */
+  #adminApp { display:none; }
+  .sidebar { position:fixed; left:0; top:0; bottom:0; width:220px; background:var(--bg2); border-right:1px solid var(--border); padding:24px 0; display:flex; flex-direction:column; }
+  .sidebar-logo { padding:0 20px 24px; border-bottom:1px solid var(--border); }
+  .sidebar-logo h2 { font-size:16px; color:var(--primary); }
+  .sidebar-logo p { font-size:11px; color:var(--text3); margin-top:2px; }
+  .sidebar-nav { padding:16px 0; flex:1; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:10px 20px; font-size:13px; cursor:pointer; color:var(--text2); border-left:3px solid transparent; transition:all .15s; }
+  .nav-item:hover { background:var(--bg3); color:var(--text); }
+  .nav-item.active { color:var(--primary); border-left-color:var(--primary); background:rgba(0,212,255,.06); }
+  .nav-item .badge { background:var(--danger); color:#fff; font-size:10px; border-radius:10px; padding:1px 6px; margin-left:auto; }
+  .sidebar-footer { padding:16px 20px; border-top:1px solid var(--border); font-size:12px; color:var(--text3); }
+  .logout-btn { background:none; border:1px solid var(--border); color:var(--text2); border-radius:6px; padding:6px 12px; cursor:pointer; font-size:12px; width:100%; margin-top:8px; }
+  .logout-btn:hover { border-color:var(--danger); color:var(--danger); }
+  .main { margin-left:220px; padding:28px 32px; min-height:100vh; }
+  .page-header { margin-bottom:28px; }
+  .page-header h1 { font-size:22px; font-weight:600; }
+  .page-header p { color:var(--text2); font-size:13px; margin-top:4px; }
+
+  /* PANELS */
+  .panel { display:none; }
+  .panel.active { display:block; }
+
+  /* STAT CARDS */
+  .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .stat-card { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+  .stat-card .label { font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
+  .stat-card .value { font-size:28px; font-weight:700; }
+  .stat-card .sub { font-size:11px; color:var(--text2); margin-top:4px; }
+  .stat-card.danger .value { color:var(--danger); }
+  .stat-card.success .value { color:var(--success); }
+  .stat-card.warn .value { color:var(--warn); }
+  .stat-card.primary .value { color:var(--primary); }
+
+  /* TABLES */
+  .table-card { background:var(--bg2); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:24px; }
+  .table-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .table-header h3 { font-size:14px; font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { padding:10px 16px; text-align:left; color:var(--text2); font-size:11px; text-transform:uppercase; letter-spacing:.5px; border-bottom:1px solid var(--border); background:var(--bg3); }
+  td { padding:11px 16px; border-bottom:1px solid rgba(30,45,69,.5); vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,.02); }
+
+  /* BADGES */
+  .badge-verdict { font-size:11px; font-weight:600; padding:3px 8px; border-radius:20px; }
+  .v-SCAM, .v-PHISHING { background:rgba(255,71,87,.15); color:var(--danger); }
+  .v-SUSPICIOUS { background:rgba(255,165,2,.15); color:var(--warn); }
+  .v-SAFE { background:rgba(0,200,81,.15); color:var(--success); }
+  .s-pending { background:rgba(255,165,2,.15); color:var(--warn); font-size:11px; padding:3px 8px; border-radius:20px; }
+  .s-verified { background:rgba(0,200,81,.15); color:var(--success); font-size:11px; padding:3px 8px; border-radius:20px; }
+  .s-rejected { background:rgba(255,71,87,.15); color:var(--danger); font-size:11px; padding:3px 8px; border-radius:20px; }
+
+  /* ACTION BUTTONS */
+  .act-btn { font-size:11px; padding:4px 10px; border-radius:6px; border:1px solid var(--border); background:none; color:var(--text2); cursor:pointer; transition:all .15s; }
+  .act-btn:hover { border-color:var(--primary); color:var(--primary); }
+  .act-btn.danger:hover { border-color:var(--danger); color:var(--danger); }
+  .act-btn.success-btn { border-color:var(--success); color:var(--success); }
+  .act-btn.success-btn:hover { background:rgba(0,200,81,.1); }
+
+  /* SEARCH BAR */
+  .toolbar { display:flex; gap:10px; align-items:center; margin-bottom:16px; }
+  .search-input { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:8px 14px; color:var(--text); font-size:13px; outline:none; flex:1; }
+  .search-input:focus { border-color:var(--primary); }
+  .filter-select { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--text); font-size:13px; outline:none; }
+  .refresh-btn { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:8px 14px; color:var(--text2); cursor:pointer; font-size:13px; }
+  .refresh-btn:hover { border-color:var(--primary); color:var(--primary); }
+
+  /* MODAL */
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:100; align-items:center; justify-content:center; }
+  .modal-bg.open { display:flex; }
+  .modal { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:28px; width:520px; max-height:80vh; overflow-y:auto; }
+  .modal h3 { font-size:16px; margin-bottom:16px; }
+  .modal-field { margin-bottom:12px; }
+  .modal-field label { font-size:11px; color:var(--text2); display:block; margin-bottom:4px; text-transform:uppercase; }
+  .modal-field .val { font-size:13px; color:var(--text); background:var(--bg3); border-radius:6px; padding:8px 12px; word-break:break-all; }
+  .modal-field textarea { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:8px 12px; color:var(--text); font-size:13px; resize:vertical; outline:none; }
+  .modal-actions { display:flex; gap:10px; margin-top:20px; justify-content:flex-end; flex-wrap:wrap; }
+  .modal-close { position:absolute; top:0; right:0; background:none; border:none; color:var(--text2); font-size:20px; cursor:pointer; padding:8px; }
+
+  /* TOAST */
+  #toast { position:fixed; bottom:24px; right:24px; background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:12px 20px; font-size:13px; z-index:999; opacity:0; transition:opacity .3s; pointer-events:none; }
+  #toast.show { opacity:1; }
+
+  /* FORWARD REPORT SECTION */
+  .forward-section { background:rgba(0,212,255,.06); border:1px solid rgba(0,212,255,.2); border-radius:8px; padding:16px; margin-top:16px; }
+  .forward-section h4 { color:var(--primary); font-size:13px; margin-bottom:10px; }
+  .agency-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .agency-btn { background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:8px 12px; color:var(--text); cursor:pointer; font-size:12px; text-align:left; transition:all .15s; }
+  .agency-btn:hover { border-color:var(--primary); color:var(--primary); }
+
+  /* LOADING */
+  .loading { text-align:center; padding:40px; color:var(--text2); font-size:13px; }
+  .empty { text-align:center; padding:40px; color:var(--text3); font-size:13px; }
+
+  /* TWO COL GRID */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+  .full-width { grid-column:1/-1; }
+
+  /* MINI STAT */
+  .mini-stat { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(30,45,69,.6); font-size:13px; }
+  .mini-stat:last-child { border-bottom:none; }
+  .mini-stat .lbl { color:var(--text2); }
+  .mini-stat .val { font-weight:600; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+      <svg viewBox="0 0 680 680" width="44" height="44" xmlns="http://www.w3.org/2000/svg" style="display:block">
+          <rect x="40" y="40" width="600" height="600" rx="48" fill="#080d14"/>
+          <polygon points="340,148 326,210 340,200 354,210" fill="#0d2a4a" stroke="#0091ff" stroke-width="1.2"/>
+          <polygon points="300,158 296,222 314,208 322,224" fill="#0a2038" stroke="#0091ff" stroke-width="1"/>
+          <polygon points="380,158 384,222 366,208 358,224" fill="#0a2038" stroke="#0091ff" stroke-width="1"/>
+          <polygon points="170,290 234,300 218,320 230,336" fill="#0a2038" stroke="#0091ff" stroke-width="1"/>
+          <polygon points="510,290 446,300 462,320 450,336" fill="#0a2038" stroke="#0091ff" stroke-width="1"/>
+          <ellipse cx="340" cy="340" rx="148" ry="152" fill="#0d1f36"/>
+          <ellipse cx="340" cy="310" rx="140" ry="110" fill="#0f2340"/>
+          <ellipse cx="218" cy="360" rx="52" ry="42" fill="#0d1f36"/>
+          <ellipse cx="462" cy="360" rx="52" ry="42" fill="#0d1f36"/>
+          <ellipse cx="340" cy="338" rx="108" ry="112" fill="#112848"/>
+          <polygon points="252,216 224,162 280,196" fill="#0d1f36" stroke="#0091ff" stroke-width="1.2"/>
+          <polygon points="428,216 456,162 400,196" fill="#0d1f36" stroke="#0091ff" stroke-width="1.2"/>
+          <ellipse cx="340" cy="330" rx="148" ry="148" fill="none" stroke="#0091ff" stroke-width="1.5" opacity="0.7"/>
+          <polygon points="248,286 280,274 308,286 296,298 264,298" fill="#0a1e38" stroke="#00e5ff" stroke-width="1"/>
+          <polygon points="432,286 400,274 372,286 384,298 416,298" fill="#0a1e38" stroke="#00e5ff" stroke-width="1"/>
+          <ellipse cx="284" cy="318" rx="36" ry="28" fill="#060e1a"/>
+          <ellipse cx="396" cy="318" rx="36" ry="28" fill="#060e1a"/>
+          <ellipse cx="284" cy="318" rx="36" ry="28" fill="none" stroke="#00e5ff" stroke-width="2" opacity="0.9"/>
+          <ellipse cx="396" cy="318" rx="36" ry="28" fill="none" stroke="#00e5ff" stroke-width="2" opacity="0.9"/>
+          <ellipse cx="284" cy="318" rx="6" ry="14" fill="#00e5ff" opacity="0.9"/>
+          <ellipse cx="396" cy="318" rx="6" ry="14" fill="#00e5ff" opacity="0.9"/>
+          <ellipse cx="284" cy="318" rx="3" ry="9" fill="#020609"/>
+          <ellipse cx="396" cy="318" rx="3" ry="9" fill="#020609"/>
+          <circle cx="279" cy="312" r="3" fill="#ffffff" opacity="0.7"/>
+          <circle cx="391" cy="312" r="3" fill="#ffffff" opacity="0.7"/>
+          <polygon points="340,352 326,368 340,374 354,368" fill="#0a1e38" stroke="#00e5ff" stroke-width="1.2"/>
+          <ellipse cx="340" cy="400" rx="64" ry="40" fill="#0a1a30" stroke="#0091ff" stroke-width="1" opacity="0.7"/>
+          <path d="M308,390 Q340,418 372,390" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/>
+          <polygon points="326,392 320,416 332,412" fill="#00e5ff" opacity="0.6"/>
+          <polygon points="354,392 360,416 348,412" fill="#00e5ff" opacity="0.6"/>
+        </svg>
+      <h1 style="margin:0">CyberRoar Admin</h1>
+    </div>
+    <p style="color:var(--primary);font-size:12px;margin-bottom:4px">by Shatakshi Sharma</p>
+    <p>Admin access only. All actions are logged.</p>
+    <div class="error-msg" id="loginError"></div>
+    <div class="form-group">
+      <label>Admin Email</label>
+      <input type="email" id="adminEmail" placeholder="admin@yourdomain.com" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="adminPass" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" onclick="adminLogin()">Sign In to Admin Panel</button>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="adminApp">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:2px">
+        <svg viewBox="0 0 680 680" width="32" height="32" xmlns="http://www.w3.org/2000/svg" style="display:block">
+          <rect x="40" y="40" width="600" height="600" rx="48" fill="#080d14"/>
+          <polygon points="340,148 326,210 340,200 354,210" fill="#0d2a4a" stroke="#0091ff" stroke-width="1.2"/>
+          <polygon points="300,158 296,222 314,208 322,224" fill="#0a2038" stroke="#0091ff" stroke-width="1"/>
+          <polygon points="380,158 384,222 366,208 358,224" fill="#0a2038" stroke="#0091ff" stroke-width="1"/>
+          <polygon points="170,290 234,300 218,320 230,336" fill="#0a2038" stroke="#0091ff" stroke-width="1"/>
+          <polygon points="510,290 446,300 462,320 450,336" fill="#0a2038" stroke="#0091ff" stroke-width="1"/>
+          <ellipse cx="340" cy="340" rx="148" ry="152" fill="#0d1f36"/>
+          <ellipse cx="340" cy="310" rx="140" ry="110" fill="#0f2340"/>
+          <ellipse cx="218" cy="360" rx="52" ry="42" fill="#0d1f36"/>
+          <ellipse cx="462" cy="360" rx="52" ry="42" fill="#0d1f36"/>
+          <ellipse cx="340" cy="338" rx="108" ry="112" fill="#112848"/>
+          <polygon points="252,216 224,162 280,196" fill="#0d1f36" stroke="#0091ff" stroke-width="1.2"/>
+          <polygon points="428,216 456,162 400,196" fill="#0d1f36" stroke="#0091ff" stroke-width="1.2"/>
+          <ellipse cx="340" cy="330" rx="148" ry="148" fill="none" stroke="#0091ff" stroke-width="1.5" opacity="0.7"/>
+          <polygon points="248,286 280,274 308,286 296,298 264,298" fill="#0a1e38" stroke="#00e5ff" stroke-width="1"/>
+          <polygon points="432,286 400,274 372,286 384,298 416,298" fill="#0a1e38" stroke="#00e5ff" stroke-width="1"/>
+          <ellipse cx="284" cy="318" rx="36" ry="28" fill="#060e1a"/>
+          <ellipse cx="396" cy="318" rx="36" ry="28" fill="#060e1a"/>
+          <ellipse cx="284" cy="318" rx="36" ry="28" fill="none" stroke="#00e5ff" stroke-width="2" opacity="0.9"/>
+          <ellipse cx="396" cy="318" rx="36" ry="28" fill="none" stroke="#00e5ff" stroke-width="2" opacity="0.9"/>
+          <ellipse cx="284" cy="318" rx="6" ry="14" fill="#00e5ff" opacity="0.9"/>
+          <ellipse cx="396" cy="318" rx="6" ry="14" fill="#00e5ff" opacity="0.9"/>
+          <ellipse cx="284" cy="318" rx="3" ry="9" fill="#020609"/>
+          <ellipse cx="396" cy="318" rx="3" ry="9" fill="#020609"/>
+          <circle cx="279" cy="312" r="3" fill="#ffffff" opacity="0.7"/>
+          <circle cx="391" cy="312" r="3" fill="#ffffff" opacity="0.7"/>
+          <polygon points="340,352 326,368 340,374 354,368" fill="#0a1e38" stroke="#00e5ff" stroke-width="1.2"/>
+          <ellipse cx="340" cy="400" rx="64" ry="40" fill="#0a1a30" stroke="#0091ff" stroke-width="1" opacity="0.7"/>
+          <path d="M308,390 Q340,418 372,390" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/>
+          <polygon points="326,392 320,416 332,412" fill="#00e5ff" opacity="0.6"/>
+          <polygon points="354,392 360,416 348,412" fill="#00e5ff" opacity="0.6"/>
+        </svg>
+        <h2 style="margin:0">CyberRoar</h2>
+      </div>
+      <p>Admin Panel v2</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="showPanel('dashboard')">📊 Dashboard</div>
+      <div class="nav-item" onclick="showPanel('reports')">🚨 Reports <span class="badge" id="pendingBadge">0</span></div>
+      <div class="nav-item" onclick="showPanel('scans')">🔍 All Scans</div>
+      <div class="nav-item" onclick="showPanel('users')">👥 Users</div>
+      <div class="nav-item" onclick="showPanel('forwarded')">📤 Forwarded to Gov</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:6px;font-family:var(--mono)">CYBERROAR™</div>
+      <div style="font-size:11px;color:var(--primary);font-weight:600;margin-bottom:2px">Shatakshi Sharma</div>
+      <div style="font-size:10px;color:var(--text3);margin-bottom:10px">Founder &amp; Creator</div>
+      <div id="adminEmailDisplay" style="color:var(--text2);font-size:11px;margin-bottom:6px"></div>
+      <button class="logout-btn" onclick="adminLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Platform overview — live data from your database</p>
+      </div>
+      <div class="stat-grid" id="statGrid">
+        <div class="loading">Loading stats...</div>
+      </div>
+      <div class="two-col">
+        <div class="table-card">
+          <div class="table-header"><h3>Recent Scans</h3></div>
+          <table><thead><tr><th>Type</th><th>Verdict</th><th>Preview</th><th>Time</th></tr></thead>
+          <tbody id="recentScansTable"><tr><td colspan="4" class="loading">Loading...</td></tr></tbody></table>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><h3>Recent Reports</h3></div>
+          <table><thead><tr><th>Identifier</th><th>Type</th><th>Votes</th><th>Status</th></tr></thead>
+          <tbody id="recentReportsTable"><tr><td colspan="4" class="loading">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="table-card">
+          <div class="table-header"><h3>Verdict Breakdown</h3></div>
+          <div style="padding:16px" id="verdictBreakdown"></div>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><h3>Top Reported</h3></div>
+          <div style="padding:16px" id="topReportedAdmin"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS ── -->
+    <div class="panel" id="panel-reports">
+      <div class="page-header">
+        <h1>Community Reports</h1>
+        <p>Review, verify, reject, and forward reports to Indian cybercrime agencies</p>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" id="reportSearch" placeholder="Search by identifier or description..." oninput="filterReports()">
+        <select class="filter-select" id="reportStatus" onchange="loadReports()">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="verified">Verified</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <button class="refresh-btn" onclick="loadReports()">↻ Refresh</button>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>Identifier</th><th>Scam Type</th><th>Description</th><th>Votes</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="reportsTable"><tr><td colspan="7" class="loading">Loading reports...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── SCANS ── -->
+    <div class="panel" id="panel-scans">
+      <div class="page-header">
+        <h1>All Scans</h1>
+        <p>Every threat analysis run on your platform</p>
+      </div>
+      <div class="toolbar">
+        <select class="filter-select" id="scanVerdict" onchange="loadScans()">
+          <option value="">All Verdicts</option>
+          <option value="SCAM">SCAM</option>
+          <option value="PHISHING">PHISHING</option>
+          <option value="SUSPICIOUS">SUSPICIOUS</option>
+          <option value="SAFE">SAFE</option>
+        </select>
+        <button class="refresh-btn" onclick="loadScans()">↻ Refresh</button>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>Type</th><th>Verdict</th><th>Score</th><th>IOC</th><th>Preview</th><th>User</th><th>Date</th></tr></thead>
+          <tbody id="scansTable"><tr><td colspan="7" class="loading">Loading scans...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── USERS ── -->
+    <div class="panel" id="panel-users">
+      <div class="page-header">
+        <h1>Users</h1>
+        <p>All registered accounts on your platform</p>
+      </div>
+      <div class="toolbar">
+        <button class="refresh-btn" onclick="loadUsers()">↻ Refresh</button>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Plan</th><th>Scans</th><th>Reports</th><th>Joined</th><th>Last Login</th><th>Status</th></tr></thead>
+          <tbody id="usersTable"><tr><td colspan="8" class="loading">Loading users...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── FORWARDED ── -->
+    <div class="panel" id="panel-forwarded">
+      <div class="page-header">
+        <h1>Forwarded to Government</h1>
+        <p>Reports you have prepared for Indian cybercrime agencies</p>
+      </div>
+      <div class="toolbar">
+        <button class="refresh-btn" onclick="loadForwardLog()">↻ Refresh</button>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>Agency</th><th>Identifier</th><th>Prepared</th><th>Status</th></tr></thead>
+          <tbody id="forwardTable"><tr><td colspan="4" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /adminApp -->
+
+<!-- REPORT DETAIL MODAL -->
+<div class="modal-bg" id="reportModal">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>📋 Report Detail</h3>
+    <div id="reportModalContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+const API = 'http://localhost:3001/api';
+let ADMIN_TOKEN = localStorage.getItem('cr_admin_token') || null;
+let allReports = [];
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+async function adminLogin() {
+  const email = document.getElementById('adminEmail').value.trim();
+  const pass  = document.getElementById('adminPass').value;
+  const errEl = document.getElementById('loginError');
+  errEl.style.display = 'none';
+  if (!email || !pass) { showError('Please enter email and password.'); return; }
+  try {
+    const r = await fetch(`${API}/admin/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password: pass })
+    });
+    const d = await r.json();
+    if (!r.ok) { showError(d.error || 'Login failed.'); return; }
+    ADMIN_TOKEN = d.token;
+    localStorage.setItem('cr_admin_token', d.token);
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'block';
+    document.getElementById('adminEmailDisplay').textContent = email;
+    loadDashboard();
+  } catch(e) {
+    showError('Cannot reach server. Is the backend running?');
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('loginError');
+  el.textContent = msg; el.style.display = 'block';
+}
+
+function adminLogout() {
+  ADMIN_TOKEN = null;
+  localStorage.removeItem('cr_admin_token');
+  location.reload();
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`panel-${name}`).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name==='reports') loadReports();
+  if (name==='scans') loadScans();
+  if (name==='users') loadUsers();
+  if (name==='forwarded') loadForwardLog();
+}
+
+function authHeaders() {
+  return { 'Content-Type':'application/json', 'Authorization': `Bearer ${ADMIN_TOKEN}` };
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const r = await fetch(`${API}/admin/dashboard`, { headers: authHeaders() });
+    if (!r.ok) { if (r.status===401) adminLogout(); return; }
+    const d = await r.json();
+    const s = d.stats;
+
+    document.getElementById('statGrid').innerHTML = `
+      <div class="stat-card danger"><div class="label">Threats Detected</div><div class="value">${s.scam_detections}</div><div class="sub">SCAM + PHISHING scans</div></div>
+      <div class="stat-card warn"><div class="label">Pending Review</div><div class="value">${s.pending_reviews}</div><div class="sub">Reports awaiting action</div></div>
+      <div class="stat-card primary"><div class="label">Total Users</div><div class="value">${s.total_users}</div><div class="sub">${s.today_scans} scans today</div></div>
+      <div class="stat-card success"><div class="label">Forwarded to Gov</div><div class="value">${s.forwarded_to_gov}</div><div class="sub">Reports sent to agencies</div></div>
+    `;
+
+    document.getElementById('pendingBadge').textContent = s.pending_reviews;
+
+    document.getElementById('recentScansTable').innerHTML = d.recent_scans.length
+      ? d.recent_scans.map(s => `<tr>
+          <td><span style="font-size:11px;color:var(--text2)">${s.type}</span></td>
+          <td><span class="badge-verdict v-${s.verdict}">${s.verdict}</span></td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2);font-size:12px">${s.preview}</td>
+          <td style="font-size:11px;color:var(--text3)">${relDate(s.created_at)}</td>
+        </tr>`).join('')
+      : '<tr><td colspan="4" class="empty">No scans yet</td></tr>';
+
+    document.getElementById('recentReportsTable').innerHTML = d.recent_reports.length
+      ? d.recent_reports.map(r => `<tr>
+          <td style="font-family:var(--mono);font-size:12px">${r.identifier}</td>
+          <td style="font-size:12px;color:var(--text2)">${r.scam_type}</td>
+          <td style="font-size:12px">${r.upvotes}</td>
+          <td><span class="s-${r.status}">${r.status}</span></td>
+        </tr>`).join('')
+      : '<tr><td colspan="4" class="empty">No reports yet</td></tr>';
+
+    document.getElementById('verdictBreakdown').innerHTML = d.verdict_breakdown.length
+      ? d.verdict_breakdown.map(v => `
+          <div class="mini-stat">
+            <span class="lbl"><span class="badge-verdict v-${v.verdict}">${v.verdict}</span></span>
+            <span class="val">${v.count}</span>
+          </div>`).join('')
+      : '<div class="empty">No scans yet</div>';
+
+    document.getElementById('topReportedAdmin').innerHTML = d.top_reported.length
+      ? d.top_reported.map(r => `
+          <div class="mini-stat">
+            <span class="lbl" style="font-family:var(--mono);font-size:12px">${r.identifier}</span>
+            <span class="val">${r.upvotes} votes</span>
+          </div>`).join('')
+      : '<div class="empty">No reports yet</div>';
+
+  } catch(e) { console.error(e); toast('Failed to load dashboard'); }
+}
+
+// ─── REPORTS ──────────────────────────────────────────────────────────────────
+async function loadReports() {
+  const status = document.getElementById('reportStatus').value;
+  const url = `${API}/admin/reports?limit=100${status?'&status='+status:''}`;
+  try {
+    const r = await fetch(url, { headers: authHeaders() });
+    const d = await r.json();
+    allReports = d.reports || [];
+    renderReports(allReports);
+  } catch(e) { document.getElementById('reportsTable').innerHTML = '<tr><td colspan="7" class="empty">Failed to load</td></tr>'; }
+}
+
+function filterReports() {
+  const q = document.getElementById('reportSearch').value.toLowerCase();
+  const filtered = allReports.filter(r => r.identifier.toLowerCase().includes(q) || (r.description||'').toLowerCase().includes(q));
+  renderReports(filtered);
+}
+
+function renderReports(reports) {
+  document.getElementById('reportsTable').innerHTML = reports.length
+    ? reports.map(r => `<tr>
+        <td style="font-family:var(--mono);font-size:12px">${r.identifier}</td>
+        <td style="font-size:12px">${r.scam_type}</td>
+        <td style="font-size:12px;color:var(--text2);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.description||'-'}</td>
+        <td style="font-weight:600">${r.upvotes}</td>
+        <td><span class="s-${r.status}">${r.status}</span></td>
+        <td style="font-size:11px;color:var(--text3)">${relDate(r.created_at)}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="act-btn" onclick="openReportModal(${JSON.stringify(r).replace(/"/g,'&quot;')})">View</button>
+          ${r.status!=='verified' ? `<button class="act-btn success-btn" onclick="updateReportStatus('${r.id}','verified')">✓ Verify</button>` : ''}
+          ${r.status!=='rejected' ? `<button class="act-btn danger" onclick="updateReportStatus('${r.id}','rejected')">✕ Reject</button>` : ''}
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" class="empty">No reports found</td></tr>';
+}
+
+async function updateReportStatus(id, status) {
+  try {
+    const r = await fetch(`${API}/admin/reports/${id}/status`, {
+      method:'PUT', headers: authHeaders(),
+      body: JSON.stringify({ status })
+    });
+    const d = await r.json();
+    toast(d.message || `Marked as ${status}`);
+    loadReports(); loadDashboard();
+  } catch(e) { toast('Failed to update'); }
+}
+
+function openReportModal(report) {
+  const fwdDisabled = report.forwarded_to_gov ? 'disabled style="opacity:.5"' : '';
+  document.getElementById('reportModalContent').innerHTML = `
+    <div class="modal-field"><label>Identifier</label><div class="val" style="font-family:var(--mono)">${report.identifier}</div></div>
+    <div class="modal-field"><label>Scam Type</label><div class="val">${report.scam_type}</div></div>
+    <div class="modal-field"><label>Description</label><div class="val">${report.description||'None provided'}</div></div>
+    <div class="modal-field"><label>Community Votes</label><div class="val">${report.upvotes}</div></div>
+    <div class="modal-field"><label>Status</label><div class="val"><span class="s-${report.status}">${report.status}</span></div></div>
+    <div class="modal-field"><label>Reported</label><div class="val">${relDate(report.created_at)}</div></div>
+    ${report.admin_note ? `<div class="modal-field"><label>Admin Note</label><div class="val">${report.admin_note}</div></div>` : ''}
+    <div class="forward-section">
+      <h4>📤 Forward to Government Agency</h4>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Select an agency to prepare this report for submission. You will get the form data to copy-paste.</p>
+      <div class="agency-grid">
+        <button class="agency-btn" ${fwdDisabled} onclick="forwardReport('${report.id}','cybercrime_gov')">🏛️ Cybercrime.gov.in<br><span style="color:var(--text3);font-size:10px">National portal</span></button>
+        <button class="agency-btn" ${fwdDisabled} onclick="forwardReport('${report.id}','trai')">📡 TRAI<br><span style="color:var(--text3);font-size:10px">For phone scams</span></button>
+        <button class="agency-btn" ${fwdDisabled} onclick="forwardReport('${report.id}','cert_in')">🛡️ CERT-In<br><span style="color:var(--text3);font-size:10px">For phishing sites</span></button>
+        <button class="agency-btn" ${fwdDisabled} onclick="forwardReport('${report.id}','rbi')">🏦 RBI SACHET<br><span style="color:var(--text3);font-size:10px">For banking fraud</span></button>
+      </div>
+      ${report.forwarded_to_gov ? '<p style="color:var(--success);font-size:12px;margin-top:10px">✅ Already forwarded to a government agency.</p>' : ''}
+    </div>
+    <div class="modal-actions">
+      ${report.status!=='verified' ? `<button class="btn btn-primary" style="padding:8px 18px;border-radius:8px;font-size:13px" onclick="updateReportStatus('${report.id}','verified');closeModal()">✓ Verify Report</button>` : ''}
+      ${report.status!=='rejected' ? `<button class="btn" style="padding:8px 18px;border-radius:8px;font-size:13px;background:var(--danger);color:#fff" onclick="updateReportStatus('${report.id}','rejected');closeModal()">✕ Reject</button>` : ''}
+      <button class="act-btn" onclick="closeModal()">Close</button>
+    </div>
+  `;
+  document.getElementById('reportModal').classList.add('open');
+}
+
+async function forwardReport(reportId, agency) {
+  const agencyNames = {
+    cybercrime_gov:'Cybercrime.gov.in', trai:'TRAI', cert_in:'CERT-In', rbi:'RBI SACHET'
+  };
+  try {
+    const r = await fetch(`${API}/admin/forward/${reportId}`, {
+      method:'POST', headers: authHeaders(),
+      body: JSON.stringify({ agency })
+    });
+    const d = await r.json();
+    if (!r.ok) { toast(d.error||'Forward failed'); return; }
+    // Show next steps
+    const steps = d.next_steps.join('\n');
+    alert(`✅ Report prepared for ${agencyNames[agency]}!\n\n${steps}\n\nSubmission URL:\n${d.payload.submission_urls[agency]}`);
+    toast(`Prepared for ${agencyNames[agency]}`);
+    closeModal();
+    loadDashboard();
+  } catch(e) { toast('Failed to forward report'); }
+}
+
+function closeModal() {
+  document.getElementById('reportModal').classList.remove('open');
+}
+
+// ─── SCANS ────────────────────────────────────────────────────────────────────
+async function loadScans() {
+  const verdict = document.getElementById('scanVerdict').value;
+  const url = `${API}/admin/scans?limit=100${verdict?'&verdict='+verdict:''}`;
+  try {
+    const r = await fetch(url, { headers: authHeaders() });
+    const d = await r.json();
+    const scans = d.scans || [];
+    document.getElementById('scansTable').innerHTML = scans.length
+      ? scans.map(s => `<tr>
+          <td style="font-size:11px;color:var(--text2)">${s.type}</td>
+          <td><span class="badge-verdict v-${s.verdict}">${s.verdict}</span></td>
+          <td style="font-weight:600;color:${s.score>70?'var(--danger)':s.score>40?'var(--warn)':'var(--success)'}">${s.score}</td>
+          <td style="font-family:var(--mono);font-size:11px">${s.ioc||'-'}</td>
+          <td style="font-size:12px;color:var(--text2);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${s.input_text||''}">${s.preview}</td>
+          <td style="font-size:11px;color:var(--text2)">${s.user_name||'Anonymous'}</td>
+          <td style="font-size:11px;color:var(--text3)">${relDate(s.created_at)}</td>
+        </tr>`).join('')
+      : '<tr><td colspan="7" class="empty">No scans found</td></tr>';
+  } catch(e) { toast('Failed to load scans'); }
+}
+
+// ─── USERS ────────────────────────────────────────────────────────────────────
+async function loadUsers() {
+  try {
+    const r = await fetch(`${API}/admin/users?limit=100`, { headers: authHeaders() });
+    const d = await r.json();
+    const users = d.users || [];
+    document.getElementById('usersTable').innerHTML = users.length
+      ? users.map(u => `<tr>
+          <td style="font-weight:600">${u.name}</td>
+          <td style="font-size:12px;color:var(--text2)">${u.email}</td>
+          <td><span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${u.plan==='pro'?'rgba(168,85,247,.2)':'rgba(255,255,255,.05)'};color:${u.plan==='pro'?'var(--purple)':'var(--text2)'}">${u.plan}</span></td>
+          <td style="font-weight:600">${u.scan_count}</td>
+          <td>${u.report_count}</td>
+          <td style="font-size:11px;color:var(--text3)">${relDate(u.created_at)}</td>
+          <td style="font-size:11px;color:var(--text3)">${u.last_login?relDate(u.last_login):'Never'}</td>
+          <td>
+            ${u.locked_until && new Date(u.locked_until)>new Date()
+              ? `<span style="color:var(--danger);font-size:11px">🔒 Locked</span>
+                 <button class="act-btn success-btn" onclick="unlockUser('${u.id}')">Unlock</button>`
+              : '<span style="color:var(--success);font-size:11px">Active</span>'}
+          </td>
+        </tr>`).join('')
+      : '<tr><td colspan="8" class="empty">No users yet</td></tr>';
+  } catch(e) { toast('Failed to load users'); }
+}
+
+async function unlockUser(id) {
+  const r = await fetch(`${API}/admin/users/${id}/unlock`, { method:'POST', headers: authHeaders() });
+  const d = await r.json();
+  toast(d.message||'Unlocked'); loadUsers();
+}
+
+// ─── FORWARD LOG ─────────────────────────────────────────────────────────────
+async function loadForwardLog() {
+  try {
+    const r = await fetch(`${API}/admin/forward-log`, { headers: authHeaders() });
+    const d = await r.json();
+    const log = d.log || [];
+    document.getElementById('forwardTable').innerHTML = log.length
+      ? log.map(l => {
+          let p = {}; try { p = JSON.parse(l.payload); } catch(_){}
+          return `<tr>
+            <td style="font-size:12px">${p.agency||l.agency}</td>
+            <td style="font-family:var(--mono);font-size:12px">${p.identifier||'-'}</td>
+            <td style="font-size:11px;color:var(--text3)">${relDate(l.sent_at)}</td>
+            <td><span style="color:var(--success);font-size:11px">✓ ${l.status}</span></td>
+          </tr>`;
+        }).join('')
+      : '<tr><td colspan="4" class="empty">No reports forwarded yet</td></tr>';
+  } catch(e) { toast('Failed to load forward log'); }
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function relDate(iso) {
+  if (!iso) return '-';
+  const m = Math.floor((Date.now()-new Date(iso).getTime())/60000);
+  if (m<1) return 'Just now'; if (m<60) return `${m}m ago`;
+  const h=Math.floor(m/60); if (h<24) return `${h}h ago`;
+  const d=Math.floor(h/24); if (d<7) return `${d}d ago`;
+  return new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 3000);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+// Check for existing admin session
+if (ADMIN_TOKEN) {
+  // Validate token
+  fetch(`${API}/admin/dashboard`, { headers: {'Authorization':`Bearer ${ADMIN_TOKEN}`} })
+    .then(r => {
+      if (r.ok) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('adminApp').style.display = 'block';
+        // Get stored email
+        try {
+          const payload = JSON.parse(atob(ADMIN_TOKEN.split('.')[1]));
+          document.getElementById('adminEmailDisplay').textContent = payload.email||'Admin';
+        } catch(_) {}
+        loadDashboard();
+      } else {
+        localStorage.removeItem('cr_admin_token');
+        ADMIN_TOKEN = null;
+      }
+    }).catch(()=>{});
+}
+
+// Enter key on login
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter' && document.getElementById('loginScreen').style.display!=='none') adminLogin();
+  if (e.key==='Escape') closeModal();
+});
+
+// Close modal on bg click
+document.getElementById('reportModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('reportModal')) closeModal();
+});
+</script>
+</body>
+</html>

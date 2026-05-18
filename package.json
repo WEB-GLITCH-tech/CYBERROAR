@@ -1,0 +1,28 @@
+{
+  "name": "cyberroarback",
+  "version": "1.0.0",
+  "description": "| File | What it does | |---|---| | `server.js` | Main backend — run this to start | | `package.json` | All dependencies | | `.env.example` | Config template → copy to `.env` | | `cyberroar_full_platform.html` | Your main app (open in browser) | | `admin.html` | Your admin panel (open in browser) | | `db/database.js` | Database engine (auto-setup) | | `middleware/auth.js` | Login security + brute-force protection | | `routes/auth.js` | Register, login, account lockout | | `routes/analyze.js` | AI threat scanning | | `routes/history.js` | Scan history | | `routes/community.js` | Community reports + Report-This button | | `routes/intel.js` | Threat intel feed + stats | | `routes/admin.js` | Full admin panel API |",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.5.2",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.10.1",
+    "sql.js": "^1.14.1",
+    "uuid": "^14.0.0"
+  }
+}
